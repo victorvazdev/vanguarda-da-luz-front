@@ -1,0 +1,44 @@
+name: Notificar candidaturas
+
+# Avisa os administradores sobre novas candidaturas (scripts/notificar-candidaturas.ts).
+# Não há chave salva: o Google confia neste arquivo, na branch main, e entrega uma credencial
+# temporária a cada execução (ver "Notificações de candidaturas" no README). Os logs são
+# públicos: não escreva neles dados de candidatos.
+on:
+  schedule:
+    - cron: '3-59/10 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: notificar-candidaturas
+  cancel-in-progress: false
+
+jobs:
+  notificar:
+    # Só roda depois da configuração no Google Cloud (variáveis do repositório).
+    if: github.ref == 'refs/heads/main' && vars.NOTIFICACOES_WIF_PROVIDER != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      # Actions fixadas no commit: uma tag alterada não muda o que roda com a credencial.
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - id: auth
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
+        with:
+          workload_identity_provider: ${{ vars.NOTIFICACOES_WIF_PROVIDER }}
+          service_account: ${{ vars.NOTIFICACOES_SERVICE_ACCOUNT }}
+          token_format: access_token
+          access_token_lifetime: 300s
+          create_credentials_file: false
+      # Sem `npm ci`: o script não tem dependências, e nenhuma biblioteca vê a credencial.
+      - run: node scripts/notificar-candidaturas.ts
+        env:
+          PROJECT_ID: vanguarda-da-luz
+          ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}

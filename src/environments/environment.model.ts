@@ -6,6 +6,8 @@ export interface AppEnvironment {
     apiKey: string;
     authDomain: string;
     appId: string;
+    /** Número do projeto, usado pelas notificações (Firebase Cloud Messaging). */
+    messagingSenderId: string;
   };
   emulators?: {
     host: string;

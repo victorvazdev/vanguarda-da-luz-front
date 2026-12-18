@@ -13,5 +13,6 @@ export const environment: AppEnvironment = {
     apiKey: 'AIzaSyCa02nLIKpT-xY1uv2rUG8G9Nhh-l0inbg',
     authDomain: 'vanguarda-da-luz.firebaseapp.com',
     appId: '1:346692288233:web:d0edfc60fe0b6e70deba78',
+    messagingSenderId: '346692288233',
   },
 };

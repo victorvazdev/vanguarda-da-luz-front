@@ -3,6 +3,8 @@
     Candidaturas pendentes: {{ state() === 'ready' ? applications().length : '…' }}
   </h1>
 
+  <app-notifications-panel />
+
   <div aria-live="polite">
     @if (status(); as message) {
       <p class="notice admin__feedback">{{ message }}</p>

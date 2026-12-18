@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { App } from './app';
 import { provideSessionStub } from './core/auth/session.stub';
+import { provideNotificationsStub } from './core/notifications/notifications.stub';
 import { provideSiteContentStub } from './core/content/site-content.stub';
 
 describe('App', () => {
@@ -12,6 +13,7 @@ describe('App', () => {
         provideRouter([]),
         provideSessionStub('visitor').provider,
         provideSiteContentStub().provider,
+        provideNotificationsStub().provider,
       ],
     });
     const fixture = TestBed.createComponent(App);

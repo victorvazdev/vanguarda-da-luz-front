@@ -2,6 +2,7 @@ import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import type { Application } from '../../../core/data/applications';
 import type { DecisionResult, PendingAccount } from '../../../core/data/review';
 import { ReviewService } from '../../../core/data/review.service';
+import { provideNotificationsStub } from '../../../core/notifications/notifications.stub';
 import { ConfirmService } from '../../../shared/ui/confirm-dialog/confirm.service';
 import { ApplicationsAdminPage } from './applications-admin-page';
 
@@ -76,6 +77,7 @@ beforeEach(async () => {
     providers: [
       { provide: ReviewService, useValue: review },
       { provide: ConfirmService, useValue: confirm },
+      provideNotificationsStub().provider,
     ],
   });
   fixture = TestBed.createComponent(ApplicationsAdminPage);
@@ -138,7 +140,7 @@ describe('ApplicationsAdminPage (Aprovar ou recusar cadastros)', () => {
       'tavia · tavia@example.com · cadastro em 1 nov. 2026, ainda sem candidatura',
     );
     expect(text()).toContain('brenna · brenna@example.com · candidatura recusada em 4 nov. 2026');
-    expect(el.querySelectorAll('button')).toHaveLength(0);
+    expect(el.querySelectorAll('.waiting-list button, .review-card button')).toHaveLength(0);
   });
 
   it('botões têm nome acessível com o personagem', async () => {

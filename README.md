@@ -89,12 +89,61 @@ O primeiro administrador é definido manualmente, uma única vez:
 
 A partir daí, novos membros e administradores são definidos pelo próprio site.
 
+### Notificações de candidaturas
+
+Em **Administração > Candidaturas**, cada administrador pode ativar as notificações no navegador em uso. Com o site aberto, o próprio site avisa na hora. Com ele fechado, quem avisa é a tarefa [`notificar-candidaturas.yml`](.github/workflows/notificar-candidaturas.yml) do GitHub Actions, que roda a cada 10 minutos (o GitHub pode atrasar) e envia pelo Firebase Cloud Messaging, gratuito no plano Spark. O aviso leva só o nome do personagem, a classe e o jogo.
+
+Nenhuma chave fica salva no GitHub: o Google confia no arquivo da tarefa, na branch `main` deste repositório, e entrega uma credencial de 5 minutos a cada execução. Configuração única, no [Cloud Shell](https://shell.cloud.google.com/?project=vanguarda-da-luz) com a conta dona do projeto:
+
+```bash
+gcloud config set project vanguarda-da-luz
+
+gcloud services enable fcm.googleapis.com fcmregistrations.googleapis.com \
+  firebaseinstallations.googleapis.com iamcredentials.googleapis.com sts.googleapis.com
+
+# Conta de serviço só desta tarefa: Firestore e envio de notificações.
+gcloud iam service-accounts create notificar-candidaturas \
+  --display-name="Notificar candidaturas"
+gcloud iam roles create enviarNotificacoes --project=vanguarda-da-luz \
+  --title="Enviar notificações" --permissions=cloudmessaging.messages.create
+SA=notificar-candidaturas@vanguarda-da-luz.iam.gserviceaccount.com
+gcloud projects add-iam-policy-binding vanguarda-da-luz --condition=None \
+  --member="serviceAccount:$SA" --role=roles/datastore.user
+gcloud projects add-iam-policy-binding vanguarda-da-luz --condition=None \
+  --member="serviceAccount:$SA" --role=projects/vanguarda-da-luz/roles/enviarNotificacoes
+
+# Confiança somente neste repositório (pelo ID, que não muda), neste arquivo e na main.
+gcloud iam workload-identity-pools create github --location=global --display-name="GitHub Actions"
+gcloud iam workload-identity-pools providers create-oidc notificar-candidaturas \
+  --location=global --workload-identity-pool=github \
+  --issuer-uri=https://token.actions.githubusercontent.com \
+  --attribute-mapping="google.subject=assertion.sub,attribute.workflow_ref=assertion.workflow_ref" \
+  --attribute-condition="assertion.repository_id == '1445989454' && assertion.workflow_ref == 'victorvazdev/vanguarda-da-luz-front/.github/workflows/notificar-candidaturas.yml@refs/heads/main'"
+gcloud iam service-accounts add-iam-policy-binding "$SA" \
+  --role=roles/iam.workloadIdentityUser \
+  --member="principalSet://iam.googleapis.com/projects/346692288233/locations/global/workloadIdentityPools/github/attribute.workflow_ref/victorvazdev/vanguarda-da-luz-front/.github/workflows/notificar-candidaturas.yml@refs/heads/main"
+```
+
+Depois, em **Settings > Secrets and variables > Actions > Variables** do repositório no GitHub, crie as variáveis abaixo (não são segredos). Sem elas, a tarefa é ignorada.
+
+| Variável                       | Valor                                                                                                  |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------ |
+| `NOTIFICACOES_WIF_PROVIDER`    | `projects/346692288233/locations/global/workloadIdentityPools/github/providers/notificar-candidaturas` |
+| `NOTIFICACOES_SERVICE_ACCOUNT` | `notificar-candidaturas@vanguarda-da-luz.iam.gserviceaccount.com`                                      |
+
+Com o arquivo já na `main`, rode a tarefa uma vez em **Actions > Notificar candidaturas > Run workflow**: a primeira execução só marca o ponto de partida, e as candidaturas seguintes geram aviso. Renomear o repositório ou o arquivo da tarefa exige atualizar a condição acima.
+
+- O GitHub desativa tarefas agendadas após 60 dias sem atividade no repositório e avisa por e-mail; para reativar, abra a tarefa em **Actions** e clique em **Enable workflow**.
+- No iPhone e no iPad, as notificações só funcionam com o site adicionado à Tela de Início.
+- Os logs da tarefa são públicos e mostram apenas contagens.
+- Nos emuladores não há envio com o site fechado (o Cloud Messaging não tem emulador); o aviso com o site aberto funciona.
+
 ### Exclusão de conta
 
 A pessoa exclui a própria conta em **Minha conta > Excluir conta**, sem Cloud Functions (plano Spark). O processo roda no navegador, em etapas que podem ser retomadas (ver `src/app/core/auth/account-deletion.ts`):
 
 1. `users/{uid}.status` passa a `excluindo`: a conta perde o acesso de membro, sai de `config/admins` (o último administrador ativo não pode sair) e `members/{uid}.active` fica `false`.
-2. As presenças em eventos futuros e ativos são apagadas.
+2. As presenças em eventos futuros e ativos e os aparelhos registrados para notificações são apagados.
 3. Num único lote: `applications/{uid}` e `usernames/{chave}` são apagados, `members/{uid}` perde o `username` e recebe `deletedAt`, e `users/{uid}` vira o registro mínimo `{ status: 'excluido', deletedAt }`.
 4. O login é excluído do Firebase Authentication.
 

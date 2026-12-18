@@ -12,6 +12,7 @@ export const environment: AppEnvironment = {
     apiKey: 'demo-api-key',
     authDomain: 'demo-vanguarda-da-luz.firebaseapp.com',
     appId: 'demo-app-id',
+    messagingSenderId: '0',
   },
   emulators: {
     host: '127.0.0.1',

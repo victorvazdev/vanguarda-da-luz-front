@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, ElementRef, inject, viewChild } fro
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, NavigationStart, Router, RouterOutlet } from '@angular/router';
 import { filter, skip } from 'rxjs';
+import { NotificationsService } from './core/notifications/notifications.service';
 import { SiteFooter } from './layout/site-footer/site-footer';
 import { SiteHeader } from './layout/site-header/site-header';
 import { ConfirmDialogHost } from './shared/ui/confirm-dialog/confirm-dialog-host';
@@ -31,6 +32,8 @@ export class App {
   protected readonly flash = inject(FlashService);
 
   constructor() {
+    inject(NotificationsService).start();
+
     // O aviso vale para a página seguinte; some na próxima navegação.
     inject(Router)
       .events.pipe(
