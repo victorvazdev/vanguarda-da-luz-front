@@ -4,7 +4,7 @@ Nov 5, 2026 · @Victor Vaz de Oliveira
 
 ## Visão geral
 
-As 36 histórias abaixo têm critérios verificáveis, agrupados por área. Uma história só está pronta quando todos os seus critérios forem atendidos.
+As 37 histórias abaixo têm critérios verificáveis, agrupados por área. Uma história só está pronta quando todos os seus critérios forem atendidos.
 
 | Perfil | Situação | Acesso |
 | --- | --- | --- |
@@ -513,6 +513,19 @@ Todas as ações desta seção exigem permissão de administrador, verificada no
 - [ ] Ao recusar, o usuário continua sem acesso às funcionalidades de membros e pode enviar uma nova candidatura.
 - [ ] O usuário é informado do resultado na própria conta, sem e-mail automático.
 - [ ] A decisão registra o administrador responsável e a data.
+
+### Receber notificações de candidaturas
+
+**Como administrador**, quero ser notificado pelo navegador quando alguém se candidatar, para que eu avalie a candidatura sem precisar conferir a página.
+
+- [ ] A página de candidaturas oferece ativar e desativar as notificações; a escolha vale para o navegador em uso.
+- [ ] Somente administradores ativos recebem as notificações; quem perde a permissão deixa de recebê-las.
+- [ ] Um envio ou reenvio de candidatura gera o aviso: na hora com o site aberto e, com ele fechado, em até alguns minutos.
+- [ ] As candidaturas enviadas antes da ativação do recurso não geram aviso.
+- [ ] O aviso mostra somente o nome do personagem, a classe e o jogo, sem e-mail, BattleTag ou motivo.
+- [ ] Clicar no aviso abre a página de candidaturas.
+- [ ] Sair da conta ou excluí-la desativa as notificações no navegador.
+- [ ] Com a permissão bloqueada ou um navegador sem suporte, a página explica o que fazer.
 
 ### Gerenciar membros e permissões
 

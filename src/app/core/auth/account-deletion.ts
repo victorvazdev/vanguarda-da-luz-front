@@ -9,7 +9,7 @@
 // 1. `startDeletion`: a conta passa a `excluindo` (sai da lista de admins; o membro sai das
 //    listas). A partir daqui o app só oferece concluir a exclusão.
 // 2. `cancelFutureAttendances`: apaga as presenças em eventos futuros e ativos (e as tira
-//    do contador de confirmados de cada evento).
+//    do contador de confirmados de cada evento) e os aparelhos que recebem notificações.
 // 3. `finishDeletion`: num único lote, apaga a candidatura (BattleTag, motivo) e o nome de
 //    usuário (que fica livre), tira o nome de usuário do membro e troca a conta por um
 //    registro mínimo `excluido`, sem dados pessoais.
@@ -42,6 +42,7 @@ import {
 } from 'firebase/firestore';
 import { cancelAttendance, type AttendanceError } from '../data/attendance';
 import { eventFromData, isChangeable } from '../data/events';
+import { deleteAllDevices } from '../data/notification-devices';
 
 export type DeletionError =
   | 'wrong-password'
@@ -206,6 +207,7 @@ export async function deleteAccount(
     // Com o registro mínimo já gravado, falta somente o login.
     if ((await startDeletion(db, user.uid)) === 'excluindo') {
       await cancelFutureAttendances(db, user.uid, now);
+      await deleteAllDevices(db, user.uid);
       await finishDeletion(db, user.uid);
     }
     await deleteUser(user);

@@ -18,6 +18,7 @@ import {
   rulesetLabel,
 } from '../../../core/models/wow';
 import { formatBrasiliaDate } from '../../../core/time/brasilia';
+import { NotificationsPanel } from './notifications-panel';
 import { ConfirmService } from '../../../shared/ui/confirm-dialog/confirm.service';
 
 const DECISION_ERRORS: Record<DecisionError, string> = {
@@ -61,6 +62,7 @@ function toCard(account: PendingAccount, app: Application): ApplicationCard {
 /** História "Aprovar ou recusar cadastros". */
 @Component({
   selector: 'app-applications-admin-page',
+  imports: [NotificationsPanel],
   templateUrl: './applications-admin-page.html',
   styleUrl: './applications-admin-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

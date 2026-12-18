@@ -224,3 +224,14 @@ export function characterDisplayName(character: {
 }): string {
   return [character.characterName, character.characterSurname].filter(Boolean).join(' ');
 }
+
+/** Resumo do personagem no aviso de nova candidatura (sem nenhum dado privado). */
+export function applicationNoticeText(character: {
+  characterName: string;
+  characterSurname?: string | null;
+  characterClass: string;
+  game: string;
+}): string {
+  const name = characterDisplayName(character);
+  return `${name}, ${classLabel(character.characterClass)} · ${gameLabel(character.game)}`;
+}

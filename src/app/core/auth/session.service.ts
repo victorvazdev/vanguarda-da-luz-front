@@ -13,6 +13,7 @@ import { Router } from '@angular/router';
 import { onAuthStateChanged, signOut, type User } from 'firebase/auth';
 import { filter, firstValueFrom, map } from 'rxjs';
 import { FIREBASE_AUTH, FirestoreClient } from '../firebase/firebase.providers';
+import { forgetDevice, readDevice } from '../notifications/device-storage';
 import { PATHS } from '../routing/paths';
 import { resolveAccess, type ResolvedAccess, type UserAccount } from './access';
 import { ACCOUNT_MESSAGES } from './messages';
@@ -135,8 +136,22 @@ export class SessionService {
     this._notice.set(null);
   }
 
-  signOut(): Promise<void> {
+  async signOut(): Promise<void> {
+    await this.releaseDevice();
     return signOut(this.auth);
+  }
+
+  /** Quem sai da conta deixa de receber notificações neste navegador. */
+  private async releaseDevice(): Promise<void> {
+    const uid = this.auth.currentUser?.uid;
+    const device = readDevice();
+    if (!uid || device?.uid !== uid) return;
+    forgetDevice();
+    // Sem conexão, a remoção não pode impedir a pessoa de sair.
+    const remove = Promise.all([this.firestore.get(), import('../data/notification-devices')])
+      .then(([db, m]) => m.deleteDevice(db, uid, device.id))
+      .catch(() => undefined);
+    await Promise.race([remove, new Promise((done) => setTimeout(done, 3000))]);
   }
 
   private async endBlockedSession(): Promise<void> {

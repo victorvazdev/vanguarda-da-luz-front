@@ -229,6 +229,22 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // ---------- Aparelhos que recebem notificações ----------
+    // ID = identificador da instalação no Firebase (FID) do navegador em que o administrador
+    // ativou as notificações. Só a própria pessoa lê, grava e apaga; o envio
+    // (scripts/notificar-candidaturas.ts) usa uma conta de serviço e considera somente quem
+    // está em `config/admins`. O documento `config/applicationNotifications` (última
+    // candidatura avisada) não é aberto aqui: só a conta de serviço o usa.
+    match /users/{uid}/notificationDevices/{deviceId} {
+      allow get, list: if isSelf(uid);
+      allow create, update: if isSelf(uid)
+        && isAdmin()
+        && deviceId.matches('^[A-Za-z0-9_-]{22}$')
+        && request.resource.data.keys().hasOnly(['updatedAt'])
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if isSelf(uid);
+    }
+
     // ---------- Administradores ativos ----------
     // `config/admins.activeAdminUids` = uids com status ativo e role admin. Nunca fica vazia,
     // o que impede remover ou desativar o último administrador ativo. Criada manualmente
